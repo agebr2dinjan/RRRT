@@ -1309,4 +1309,35 @@ body.theme-win11 .bottom-sheet-card {
     background: #ffffff !important;
   }
 }
+
+..single-line-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.single-line-bar .form-group {
+  margin-bottom: 0;
+  flex: 0 1 auto; /* Allows date input to shrink slightly if space gets tight */
+}
+
+.single-line-bar input[type="date"] {
+  max-width: 100%;
+}
+
+.single-line-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex-shrink: 0; /* Keeps buttons from squishing or wrapping */
+}
+
+.btn-compact {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 0.75rem;
+  white-space: nowrap; /* Prevents button text from breaking into two lines */
+}
 /* ===== END: WINDOWS THEMES ===== */
