@@ -197,7 +197,7 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
                 <button type="button" id="btn-pref-t" onclick="choosePrefix('T')">T-</button>
                 <button type="button" id="btn-pref-st" onclick="choosePrefix('ST')">ST-</button>
                 <button type="button" id="btn-pref-post" onclick="choosePrefix('POST')">Post No.</button>
-                <button type="button" id="btn-pref-text" onclick="choosePrefix('TEXT')">TEXT (Custom)</button>
+                <button type="button" id="btn-pref-text" onclick="choosePrefix('TEXT')">Custom</button>
               </div>
               <input type="text" id="input-bldg" inputmode="tel" placeholder="e.g. 14/3 or 73/2" required oninput="evaluateExactLocationDuplicates()">
             </div>
@@ -1294,8 +1294,8 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
 
       if (p === "TEXT") {
         bldgInput.inputMode = "text";
-        bldgInput.placeholder = "e.g. Near Deep End Pool, Pump Room";
-        headingLbl.innerText = "Facility Landmark / Custom Location (Freeform Text)";
+        bldgInput.placeholder = "e.g. Near Swimming Pool, Pump Room";
+        headingLbl.innerText = "Freeform Text)";
       } else {
         bldgInput.inputMode = "tel";
         bldgInput.placeholder = "e.g. 14/3 or 73/2";
