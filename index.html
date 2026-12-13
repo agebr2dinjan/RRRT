@@ -47,7 +47,7 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
   <!-- RRRT banner image (separate file; bump ?v= when the picture changes) -->
   <script src="rrrt-header.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
   <style id="rrrt-import-style">
     /* RRRT file import overlay (phase A). Uses the theme variables from style.css. */
     .imp-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 250; background: var(--theme-surface-bg, #f2f4f7); display: none; flex-direction: column; }
@@ -92,7 +92,7 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
     .imp-bar .btn[disabled] { opacity: 0.45; }
   </style>
 </head>
-<body class="theme-crimson">
+<body class="theme-win10">
 
   <!-- ===== START: HEADER BANNER ===== -->
   <!-- Header Banner -->
@@ -102,8 +102,8 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
         <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
       </div>
       <div>
-        <h1>AGE B/R-II</h1>
-        <div style="font-size:0.68rem; color:var(--theme-text-muted); font-weight:600;">Maintenance Management</div>
+        <h1>AGE B/R-II Dinjan</h1>
+        <div style="font-size:0.68rem; color:var(--theme-text-muted); font-weight:600;">Maintenance Management Portal</div>
       </div>
     </div>
     <span class="header-badge" id="app-date-indicator"></span>
@@ -126,7 +126,11 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
 
         <form id="complaint-form" onsubmit="saveOrUpdateComplaint(event)">
           <div class="form-group">
-            <label>Complaint Source</label>
+            <label>Date</label>
+            <input type="date" id="input-date" required>
+          </div>
+          <div class="form-group">
+			<label>Complaint Source</label>
             <div class="source-selector">
               <button type="button" class="source-btn active" id="btn-src-register" onclick="chooseSource('REGISTER')">
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -149,11 +153,7 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
           </div>
 
           <!-- Separate Rows for Date and Unit to eliminate mobile crowding -->
-          <div class="form-group">
-            <label>Date</label>
-            <input type="date" id="input-date" required>
-          </div>
-
+          
           <div class="form-group">
             <label>Unit / Central Amenity</label>
             <div id="unit-custom-trigger" style="height:44px; background:#fafafa; border:1.5px solid var(--theme-border); border-radius:var(--radius-sm); display:flex; justify-content:space-between; align-items:center; padding:0 12px; cursor:pointer;" onclick="openUnitBottomSheet()">
@@ -463,6 +463,30 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
           </table>
         </div>
 
+
+        
+        <div class="table-responsive">
+          <table class="app-table">
+            <thead>
+              <tr>
+                <th colspan="3" style="background:#e0f2fe; color:#0369a1; text-align:center;">ZONE-IV</th>
+              </tr>
+              <tr>
+                <th>Sector B</th>
+                <th>Sec C</th>
+                <th>OTM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="day-z4-secb" style="font-weight:700; text-align:center;">0</td>
+				<td id="day-z4-secc" style="font-weight:700; text-align:center;">0</td>
+                <td id="day-z4-otm" style="font-weight:700; text-align:center;">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="table-responsive" style="margin-top:10px;">
           <table class="app-table">
             <thead>
@@ -535,6 +559,10 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
             <option value="theme-teal">Deep Teal (WhatsApp Theme)</option>
             <option value="theme-indigo">Royal Indigo (Apple Navy)</option>
             <option value="theme-slate">Midnight Slate</option>
+			<option value="theme-win98">Windows 98 (Classic)</option>
+			<option value="theme-winxp">Windows XP (Luna)</option>
+			<option value="theme-win10">Windows 10</option>
+			<option value="theme-win11">Windows 11</option>
           </select>
         </div>
       </div>
@@ -551,20 +579,6 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
           <label>Lookback Timeframe (Days)</label>
           <input type="number" id="cfg-dup-days" value="7" min="1" max="60" onchange="saveMasterSettings()">
         </div>
-      </div>
-
-      <!-- In-App Code Updater -->
-      <div class="card" style="border: 2px solid var(--theme-primary);">
-        <div class="card-header">
-          <div class="card-title">
-            <svg viewBox="0 0 24 24"><path d="M4 17v2h16v-2H4zm8-15L4.5 9.5l1.42 1.42L11 5.83V15h2V5.83l5.08 5.09 1.42-1.42L12 2z"/></svg>
-            In-App Code Updater (Hot-Patch)
-          </div>
-        </div>
-        <input type="file" id="ota-html-input" style="display:none;" accept=".html" onchange="handleAppCodeUpdate(event)">
-        <button class="btn btn-primary" onclick="document.getElementById('ota-html-input').click()">
-          ⚡ Update App Code (.html)
-        </button>
       </div>
 
       <!-- Storage Status -->
@@ -844,8 +858,8 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
        NON-DESTRUCTIVE DATABASE INITIALIZATION
        ========================================================================== */
     const DEFAULT_UNITS = [
-      { name: "12 ENGR REGT", zone: "Zone-III", type: "OTM", prefix: "T" },
-      { name: "36 LIC", zone: "Zone-III", type: "OTM", prefix: "T" },
+      { name: "12 ENGR REGT", zone: "Zone-IV", type: "OTM", prefix: "T" },
+      { name: "36 LIC", zone: "Zone-IV", type: "OTM", prefix: "T" },
       { name: "OFFICE / LINE", zone: "Zone-III", type: "OTM", prefix: "P" },
       { name: "SEC 'A'", zone: "Zone-III", type: "SECTOR", prefix: "P" },
       { name: "SEC 'B'", zone: "Zone-IV", type: "SECTOR", prefix: "T" },
@@ -1091,7 +1105,7 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
         armaanLabel: storedCfg.armaanLabel || "ARMAAN",
         z3Contractor: storedCfg.z3Contractor || "M/s G. S. Enterprises & Co.",
         z4Contractor: storedCfg.z4Contractor || "M/s A. K. Brothers",
-        uiTheme: storedCfg.uiTheme || "theme-crimson",
+        uiTheme: storedCfg.uiTheme || "theme-win10",
         dupDays: storedCfg.dupDays || 7,
         rrrtRowHeight: storedCfg.rrrtRowHeight || 7.8
       }
@@ -2778,7 +2792,7 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
       const dCat = document.getElementById("summary-cat-filter").value;
       const dayList = app.complaints.filter(c => c.date === selDate && (dCat === "ALL" || getCat(c) === dCat));
 
-      let z3Sec = 0, z3Otm = 0;
+      let z3Sec = 0, z3Otm = 0; z4SecB = 0, z4SecC = 0, z4Otm = 0;
       let armSecA = 0, armSecB = 0, armSecC = 0, armZ3Otm = 0, armZ4Otm = 0;
       let rrrtSecA = 0, rrrtSecB = 0, rrrtSecC = 0, rrrtZ3Otm = 0, rrrtZ4Otm = 0;
 
@@ -2800,6 +2814,12 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
           if (type === "SECTOR") z3Sec++;
           else z3Otm++;
         }
+		
+		 if (zone === "Zone-IV") {
+          if (c.unit.includes("SEC 'B'")) z4SecB++;
+          else if (c.unit.includes("SEC 'C'")) z4SecC++;
+          else z4Otm++;
+        }
 
         if (c.source === "ARMAAN") {
           if (c.unit.includes("SEC 'A'")) armSecA++;
@@ -2812,6 +2832,9 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
 
       document.getElementById("day-z3-sec").innerText = z3Sec;
       document.getElementById("day-z3-otm").innerText = z3Otm;
+	  document.getElementById("day-z4-secb").innerText = z4SecB;
+	  document.getElementById("day-z4-secc").innerText = z4SecC;
+      document.getElementById("day-z4-otm").innerText = z4Otm;
       document.getElementById("day-arm-seca").innerText = armSecA;
       document.getElementById("day-arm-secb").innerText = armSecB;
       document.getElementById("day-arm-secc").innerText = armSecC;
@@ -3138,27 +3161,7 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
       if (dialogCallback) dialogCallback(result);
     }
 
-        // ===== START: HTML HOT-PATCH AND DATA IMPORT/EXPORT FUNCTIONS =====
-    function handleAppCodeUpdate(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const newHtml = evt.target.result;
-        if (!newHtml.includes("AGE B/R-II")) {
-          return triggerAppAlert("Invalid File", "Please select a valid index.html application file.");
-        }
-
-        if (typeof AndroidBridge !== "undefined" && AndroidBridge.updateAppCode) {
-          AndroidBridge.updateAppCode(newHtml);
-        } else {
-          triggerAppAlert("Browser Mode", "Code read successfully. Reload to apply.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
+    
     /* ==========================================================================
        BACKUP & RESTORE (JSON + EXCEL CSV)
        ========================================================================== */
