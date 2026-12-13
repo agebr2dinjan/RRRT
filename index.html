@@ -136,6 +136,9 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
             <input type="date" id="input-date" required>
           </div>
           </div>
+		  <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary" style="height:34px; padding:0 12px; font-size:0.75rem;" onclick="switchNav('tab-slips', this)">Print Slips</button>
+          </div>
           <div style="display:flex; gap:6px;">
             <button type="button" class="btn btn-secondary" id="rrrt-undo-btn" style="display:none; height:34px; padding:0 12px; font-size:0.75rem;" onclick="rrrtUndoLast()">Undo import</button>
             <button type="button" class="btn btn-secondary" style="height:34px; padding:0 12px; font-size:0.75rem;" onclick="document.getElementById('rrrt-import-file').click()">Import RRRT file</button>
