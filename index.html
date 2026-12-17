@@ -106,10 +106,7 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
         <div style="font-size:0.68rem; color:var(--theme-text-muted); font-weight:600;">Maintenance Management Portal</div>
       </div>
     </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-  <a href="dashboard.html" class="header-badge" style="text-decoration:none;">📊 Dashboard</a>
-  <span class="header-badge" id="app-date-indicator"></span>
-</div>
+    <span class="header-badge" id="app-date-indicator"></span>
 </header>
   <!-- ===== START: MAIN CONTENT AND APP TABS ===== -->
   <!-- Main Scrollable Content Area -->
@@ -381,6 +378,24 @@ NOTE: Documentation comments only; application code and behavior are unchanged.
     <!-- ===== START: TAB 4 - EXECUTIVE SUMMARY AND REPORTS ===== -->
     <!-- ==================== TAB 4: RESTORED EXECUTIVE SUMMARY ==================== -->
     <section id="tab-summary" class="tab-content">
+		<iframe id="dash-frame" title="Dashboard" style="width:100%; border:0; display:block; height:900px;"></iframe>
+<style>#tab-summary > .card { display:none; }</style>
+<script>
+(function () {
+  var tab = document.getElementById("tab-summary"), f = document.getElementById("dash-frame"), was = false;
+  new MutationObserver(function () {
+    var on = tab.classList.contains("active");
+    if (on && !was) {
+      if (f.getAttribute("src")) f.contentWindow.postMessage("refresh", "*");
+      else f.src = "dashboard.html?v=2";
+    }
+    was = on;
+  }).observe(tab, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("message", function (e) {
+    if (e.source === f.contentWindow && e.data && e.data.dashHeight) f.style.height = e.data.dashHeight + "px";
+  });
+})();
+</script>
       <div class="card">
         <div class="card-header">
           <div class="card-title">
