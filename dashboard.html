@@ -10,6 +10,7 @@
 body.dark{--bg:#0e0e13;--card:#191920;--ink:#f2f2f7;--mute:#9b9bab;--line:#2c2c37;--a:#7c5cff;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Roboto,Arial,sans-serif}
 body{background:var(--bg);color:var(--ink);padding:12px 12px 32px}
+body.embed{background:transparent;padding:0;overflow:hidden}
 main{max-width:900px;margin:auto;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .wide{grid-column:1/-1}
 .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -35,13 +36,17 @@ svg text{fill:var(--mute);font-size:11px;text-anchor:middle}
 .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.8rem;overflow-wrap:anywhere}
 .row:last-child{border:0}
 .warn{border-color:var(--d)}
+.warn span{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:4px 10px;margin:0 4px 4px 0;font-size:.75rem}
+.h{margin-bottom:11px;font-size:.78rem}.h p{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;overflow-wrap:anywhere}
+.track{height:12px;background:var(--line);border-radius:8px;overflow:hidden}.fill{display:flex;height:100%;animation:wide .7s both;transform-origin:left}
+@keyframes wide{from{transform:scaleX(0)}}
+.legend{display:flex;gap:14px;font-size:.75rem;margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <main>
   <div class="top wide">
-    <a href="index.html" onclick="if(history.length>1){history.back();return false}">‹ Back</a>
     <h1>Dashboard</h1>
     <input type="month" id="month" aria-label="Month">
     <select id="cat" aria-label="Category"></select>
@@ -87,7 +92,28 @@ function group(items, key) {
   items.forEach(c => { const k = key(c); m.set(k, (m.get(k) || 0) + 1); });
   return [...m].sort((a, b) => b[1] - a[1]);
 }
-const rows = (pairs, empty) => pairs.length ? pairs.map(p => `<div class="row"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join("") : `<div class="m">${empty}</div>`;
+const SRC = [["REGISTER","Register"],["ARMAAN","Armaan"],["RRRT","RRRT"]];
+const srcOf = c => c.source === "ARMAAN" || c.source === "RRRT" ? c.source : "REGISTER";
+const legend = `<div class="legend">${SRC.map((x, i) => `<span><b style="color:${COL[i]}">●</b> ${x[1]}</span>`).join("")}</div>`;
+// One horizontal bar per group, split by source. groups: [label, complaints]
+function hbars(groups, empty) {
+  if (!groups.length) return `<div class="m">${empty}</div>`;
+  const max = Math.max(1, ...groups.map(g => g[1].length));
+  return legend + groups.map(([label, items]) => `<div class="h"><p><span>${esc(label)}</span><b>${items.length}</b></p><div class="track"><div class="fill" style="width:${items.length / max * 100}%">${SRC.map((x, i) => { const n = items.filter(c => srcOf(c) === x[0]).length; return n ? `<i style="flex:${n};background:${COL[i]}"></i>` : ""; }).join("")}</div></div></div>`).join("");
+}
+function split(items, key) {
+  const m = new Map();
+  items.forEach(c => { const k = key(c); if (!m.has(k)) m.set(k, []); m.get(k).push(c); });
+  return [...m].sort((a, b) => b[1].length - a[1].length);
+}
+// Day-wise view: each sector on its own, then OTM (including institutes) per zone.
+function dayChart(data, day) {
+  const on = data.filter(c => c.date === day);
+  const isSec = c => (unit(c) || c).type === "SECTOR";
+  const names = [...new Set(UNITS.filter(u => u.type === "SECTOR").map(u => u.name).concat(on.filter(isSec).map(c => c.unit)))].sort();
+  return hbars(names.map(n => [n, on.filter(c => isSec(c) && c.unit === n)])
+    .concat(["Zone-III","Zone-IV"].map(z => ["OTM " + z, on.filter(c => !isSec(c) && zone(c) === z)])), "");
+}
 const card = (title, body, cls) => `<section class="${cls || ""}"><h2>${title}</h2>${body}</section>`;
 const kpi = (label, value, note, cls) => `<section class="${cls || ""}"><span class="m">${label}</span><b>${value}</b><span class="m">${note}</span></section>`;
 
@@ -98,8 +124,11 @@ function donut(pairs) {
   const stops = pairs.map((p, i) => { const from = at; at += p[1] / total * 100; return `${COL[i]} ${from}% ${at}%`; });
   return `<div class="donut"><div class="ring" style="background:${total ? `conic-gradient(${stops})` : "var(--line)"}"><span>${total}</span></div>
     <div class="key">${pairs.map((p, i) => `<div class="row"><span><b style="color:${COL[i]}">●</b> ${esc(p[0])}</span><b>${p[1]}</b></div>`).join("") || '<div class="m">No complaints</div>'}</div></div>`;
+  const d = $("day");
+  if (d) d.onchange = () => { day = d.value; render(); };
 }
 
+let day = iso(new Date());
 function render() {
   const month = $("month").value || iso(new Date()).slice(0, 7);
   const pick = $("cat").value;
@@ -126,8 +155,6 @@ function render() {
 
   const places = group(inMonth, c => `${c.unit} ${c.bldgNo} (${cat(c)})`).filter(p => p[1] > 1);
   const missed = inMonth.filter(c => !onSlip(c));
-  const source = { REGISTER: "Register", ARMAAN: "Armaan", RRRT: "RRRT" };
-  const recent = inMonth.slice().reverse().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
 
   $("out").innerHTML = `<div style="display:grid;gap:12px">
     <div class="kpis">
@@ -136,16 +163,16 @@ function render() {
       ${kpi("Change", (diff > 0 ? "+" : "") + diff, current ? "against same days last month" : "against previous month")}
       ${kpi("Repeat locations", places.length, "logged twice or more")}
     </div>
-    ${missed.length ? card(missed.length + " complaint(s) not on any slip", rows(missed.slice(0, 5).map(c => [`${c.unit} ${c.bldgNo}`, cat(c)]), ""), "warn") : ""}
+    ${missed.length ? card(missed.length + " complaint(s) not on any slip", missed.map(c => `<span>${esc(c.unit + " " + c.bldgNo)} · ${esc(cat(c))}</span>`).join(""), "warn") : ""}
     <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
       ${card("Last 7 days", bars)}
       ${card("Six month trend", trend)}
-      ${card("By source", donut(group(inMonth, c => source[c.source] || c.source)))}
+      ${card("By source", donut(SRC.map(x => [x[1], inMonth.filter(c => srcOf(c) === x[0]).length])))}
       ${card("By category", donut(group(inMonth, cat)))}
       ${card("By zone", donut(group(inMonth, c => zone(c) || "Not set")))}
-      ${card("Busiest units", rows(group(inMonth, c => c.unit).slice(0, 6), "No complaints this month"))}
-      ${card("Repeat locations", rows(places.slice(0, 6), "No repeats this month"))}
-      ${card("Recent entries", rows(recent.map(c => [`${c.unit} ${c.bldgNo}: ${c.complaint}`, c.date.slice(8) + "/" + c.date.slice(5, 7)]), "No complaints this month"))}
+      ${card("Units this month", hbars(split(inMonth, c => `${c.unit} (${(unit(c) || c).type || "OTM"}, ${zone(c) || "no zone"})`), "No complaints this month"))}
+      ${card("Day-wise", `<input type="date" id="day" value="${day}" aria-label="Day" style="margin-bottom:12px">` + dayChart(data, day))}
+      ${card("Repeat locations", hbars(split(inMonth, c => `${c.unit} ${c.bldgNo} (${cat(c)})`).filter(p => p[1].length > 1).slice(0, 8), "No repeats this month"))}
     </div></div>`;
 }
 
@@ -153,6 +180,14 @@ $("month").value = iso(new Date()).slice(0, 7);
 $("cat").innerHTML = `<option value="ALL">All categories</option>` + [...new Set(ALL.map(cat))].sort().map(n => `<option>${esc(n)}</option>`).join("");
 $("month").onchange = $("cat").onchange = render;
 render();
+
+// Inside the app (iframe): report our height and refresh when the Summary tab is opened again.
+if (window.parent && window.parent !== window) {
+  document.body.classList.add("embed");
+  const tell = () => window.parent.postMessage({ dashHeight: document.body.offsetHeight }, "*");
+  new ResizeObserver(tell).observe(document.body);
+  window.addEventListener("message", e => { if (e.source === window.parent && e.data === "refresh") location.reload(); });
+}
 </script>
 </body>
 </html>
