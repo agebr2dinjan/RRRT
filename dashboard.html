@@ -47,7 +47,7 @@ svg text{fill:var(--mute);font-size:11px;text-anchor:middle}
 <body>
 <main>
   <div class="top wide">
-    <h1>Summary Dashboard</h1>
+    <h1>Dashboard</h1>
     <input type="month" id="month" aria-label="Month">
     <select id="cat" aria-label="Category"></select>
   </div>
@@ -67,7 +67,7 @@ const ALL = list(read("age_v6_complaints", [])).filter(c => c && typeof c.date =
 const UNITS = list(read("age_v6_units", []));
 const SLIPS = list(read("age_v6_slips", []));
 const cfg = read("age_v6_cfg", {});
-if (cfg.uiTheme === "theme-slate") document.body.className = "dark";
+if (cfg.uiTheme === "theme-slate") { document.body.className = "dark"; document.documentElement.style.cssText = "color-scheme:dark;background:#0e0e13"; }
 
 const cat = c => c.category ? String(c.category).trim().toUpperCase() : "SEWAGE";
 const unit = c => UNITS.find(u => u.name === c.unit);
@@ -123,10 +123,7 @@ function donut(pairs) {
   let at = 0;
   const stops = pairs.map((p, i) => { const from = at; at += p[1] / total * 100; return `${COL[i]} ${from}% ${at}%`; });
   return `<div class="donut"><div class="ring" style="background:${total ? `conic-gradient(${stops})` : "var(--line)"}"><span>${total}</span></div>
-    <div class="key">${pairs.map((p, i) => `<div class="row"><span><b style="color:${COL[i]}">●</b> ${esc(p[0])}</span><b>${p[1]}</b></div>`).join("") || '<div class="m">No complaints</div>'}</div></div>`;
-  const d = $("day");
-  if (d) d.onchange = () => { day = d.value; render(); };
-}
+    <div class="key">${pairs.map((p, i) => `<div class="row"><span><b style="color:${COL[i]}">●</b> ${esc(p[0])}</span><b>${p[1]}</b></div>`).join("") || '<div class="m">No complaints</div>'}</div></div>`;}
 
 let day = iso(new Date());
 function render() {
@@ -179,6 +176,7 @@ function render() {
 $("month").value = iso(new Date()).slice(0, 7);
 $("cat").innerHTML = `<option value="ALL">All categories</option>` + [...new Set(ALL.map(cat))].sort().map(n => `<option>${esc(n)}</option>`).join("");
 $("month").onchange = $("cat").onchange = render;
+document.addEventListener("change", e => { if (e.target && e.target.id === "day" && e.target.value) { day = e.target.value; render(); } });
 render();
 
 // Inside the app (iframe): report our height and refresh when the Summary tab is opened again.
